@@ -61,6 +61,7 @@ A command applies to the word(s) before it, then disappears from the output.
 ### Non-Goals
 * Sound-based `a`/`an` (e.g. `a user`): it would require a mini dictionary of exceptions, which adds complexity for little benefit. The subject defines a letter-based rule, and we follow it.
 * Validating the number before `(hex)` / `(bin)`: the subject guarantees the word is always a valid number.
+* Very large files (e.g. multiple gigabytes): the whole file is read into memory, so the tool assumes small text files (under about 10 MB).
 
 ### Decisions
 
@@ -97,6 +98,27 @@ A test passes if the output file matches the expected output exactly, character 
 | 2 | There is no greater agony than bearing a untold story inside you. | There is no greater agony than bearing an untold story inside you. |
 | 3 | Punctuation tests are ... kinda boring ,what do you think ? | Punctuation tests are... kinda boring, what do you think? |
 | 4 | it (cap) was the best of times, it was the worst of times (up) , it was the age of wisdom, it was the age of foolishness (cap, 6) , it was the epoch of belief, it was the epoch of incredulity, it was the season of Light, it was the season of darkness, it was the spring of hope, IT WAS THE (low, 3) winter of despair. | It was the best of times, it was the worst of TIMES, it was the age of wisdom, It Was The Age Of Foolishness, it was the epoch of belief, it was the epoch of incredulity, it was the season of Light, it was the season of darkness, it was the spring of hope, it was the winter of despair. |
+
+## 6. Architecture
+
+I choose: Pipeline
+
+### Because:
+- The text goes through the rules one stage at a time, so I can build and test one rule at a time.
+- After each stage I can look at the intermediate text and see where a bug appears.
+
+### Tradeoffs we accept:
+- The text is processed several times (once per stage), so it does more work than a single-pass FSM. I accept this because the input files are small (see Non-Goals).
+- A pipeline has no built-in memory of where it is. For quotes, that stage keeps a small variable that remembers whether we are inside or outside quotes.
+
+### Sketch
+
+input file → [os.Args] → [check files] → [read input file] → [tokenize] → [numbers] → [casing] → [punctuation] → [quotes + a/an] → [export] → output file
+
+- `os.Args`: wrong number of arguments is an error.
+- `check files`: the input file exists, the output file does not exist yet.
+- `read input file`: reads the text; an empty file is an error.
+- `export`: writes the output file; if it cannot be created, it is an error.
 
 ## 8. Risks / Open Questions
 
