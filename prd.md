@@ -1,6 +1,6 @@
 # PRD
 
-## 1. Problem Statment
+## 1. Problem Statement
 
 The input text contains hidden commands (`(up)`, `(low)`, `(hex)`) and grammar
 mistakes (`a orange` instead of `an orange`, `there ,and`), so it cannot be used as it is.
@@ -49,12 +49,12 @@ A command applies to the word(s) before it, then disappears from the output.
 | Punctuation `. , ! ? : ;` | Attached to the previous word, followed by one space | `there ,and` → `there, and` |
 | Punctuation groups `...` `!?` | Kept together, attached to the previous word | `thinking ... You` → `thinking... You` |
 | Quotes `'` | Placed right next to the words between them, without spaces | `' awesome '` → `'awesome'` |
-| `a` → `an` | Replaces `a` with `an` if the next word starts with a vowel or `h` | `A amazing rock` → `An amazing rock` |
+| `a` → `an` | Replaces `a` with `an` if the next word starts with a vowel `(a, e, i, o, u)` or `h` | `A amazing rock` → `An amazing rock` |
 
 ## 4. Goals / Non-Goals
 
 ### Goals
-* Apply all commands and formatting rules from Core Feautures as the subject defines them.
+* Apply all commands and formatting rules from Core Features as the subject defines them.
 * Produce an output file that contains no commands.
 * Handle wrong usage and file problems with clear error messages (see CLI Contract).
 
@@ -92,6 +92,7 @@ A command applies to the word(s) before it, then disappears from the output.
 A test passes if the output file matches the expected output exactly, character by character.
 
 ### End-to-end examples (from the subject)
+
 | # | Input | Expected output |
 |---|---|---|
 | 1 | Simply add 42 (hex) and 10 (bin) and you will see the result is 68. | Simply add 66 and 2 and you will see the result is 68. |
@@ -119,6 +120,7 @@ input file → [os.Args] → [check files] → [read input file] → [tokenize] 
 - `check files`: the input file exists, the output file does not exist yet.
 - `read input file`: reads the text; an empty file is an error.
 - `export`: writes the output file; if it cannot be created, it is an error.
+
 ## 7. Milestones (Definition of Done)
 
 Each milestone adds one piece to the pipeline. A milestone is done when its test passes and all previous tests still pass.
