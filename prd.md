@@ -93,8 +93,6 @@ A test passes if the output file matches the expected output exactly, character 
 
 ### End-to-end examples (from the subject)
 
-### End-to-end examples (from the subject)
-
 | # | Input | Expected output |
 |---|---|---|
 | 1 | `Simply add 42 (hex) and 10 (bin) and you will see the result is 68.` | `Simply add 66 and 2 and you will see the result is 68.` |
