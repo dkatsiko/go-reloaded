@@ -119,7 +119,37 @@ input file → [os.Args] → [check files] → [read input file] → [tokenize] 
 - `check files`: the input file exists, the output file does not exist yet.
 - `read input file`: reads the text; an empty file is an error.
 - `export`: writes the output file; if it cannot be created, it is an error.
+## 7. Milestones (Definition of Done)
 
+Each milestone adds one piece to the pipeline. A milestone is done when its test passes and all previous tests still pass.
+
+- [ ] Milestone 1: [os.Args] → [check files] → [read input file] → [export]
+  Done when: `sample.txt` contains `go (up) !`, after `go run . sample.txt result.txt` the file `result.txt` exists with the same text, and `diff sample.txt result.txt` prints nothing.
+
+- [ ] Milestone 2: add [tokenize] → [casing] → [punctuation] (`(up)` and `!`)
+  Done when: `sample.txt` contains `go (up) !`, after `go run . sample.txt result.txt` the file `result.txt` contains `GO!`.
+
+- [ ] Milestone 3: add [numbers] (`(hex)` and `(bin)`)
+  Done when: `sample.txt` contains `Simply add 42 (hex) and 10 (bin) and you will see the result is 68.`, after `go run . sample.txt result.txt` the file `result.txt` contains `Simply add 66 and 2 and you will see the result is 68.`
+
+- [ ] Milestone 4: complete [casing] (`(low)`, `(cap)` and the `(up, N)` versions)
+  Done when: `This is so exciting (up, 2)` becomes `This is SO EXCITING`, and `Welcome to the Brooklyn bridge (cap)` becomes `Welcome to the Brooklyn Bridge`.
+
+- [ ] Milestone 5: complete [punctuation] (all marks and the groups `...` and `!?`)
+  Done when: `I was thinking ... You were right` becomes `I was thinking... You were right`, and `I was sitting over there ,and then BAMM !!` becomes `I was sitting over there, and then BAMM!!`.
+
+- [ ] Milestone 6: add [a/an]
+  Done when: `There it was. A amazing rock!` becomes `There it was. An amazing rock!`
+
+- [ ] Milestone 7: add [quotes]
+  Done when: `I am exactly how they describe me: ' awesome '` becomes `I am exactly how they describe me: 'awesome'`.
+
+- [ ] Milestone 8: error handling
+  Done when: every case in the CLI Contract table prints its message and exits with code 1 (checked with `echo $?`).
+
+- [ ] Milestone 9: acceptance
+  Done when: all examples from Acceptance Criteria pass, including the four end-to-end examples, and a table-driven `go test` contains every row.
+  
 ## 8. Risks / Open Questions
 
 * Should `a`/`an` follow the subject's letter-based rule (`an user`) or the real pronunciation rule (`a user`)? Asked the instructor, waiting for an answer.
