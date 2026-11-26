@@ -149,7 +149,13 @@ Each milestone adds one piece to the pipeline. A milestone is done when its test
 
 - [ ] Milestone 9: acceptance
   Done when: all examples from Acceptance Criteria pass, including the four end-to-end examples, and a table-driven `go test` contains every row.
-  
+
 ## 8. Risks / Open Questions
 
-* Should `a`/`an` follow the subject's letter-based rule (`an user`) or the real pronunciation rule (`a user`)? Asked the instructor, waiting for an answer.
+### Risks
+* Quotes may go wrong because the quotes stage needs a variable to remember whether we are inside or outside quotes. If this variable is not updated correctly, the quotes are attached to the wrong words.
+
+### Open Questions
+* What should happen when a command has fewer words before it than it needs (none for `(up)` at the start of the text, or `(up, 5)` with only 2 words)? Return an error, or change only the words that exist?
+
+
