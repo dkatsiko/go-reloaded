@@ -5,11 +5,14 @@ import (
     "os"
 )
 
-
 func main() {
     inputName := os.Args[1]
     text, err := readFile(inputName)
-    fmt.Println(text, err)
+    if err != nil {
+        fmt.Println("Error: input file", inputName, "does not exist")
+        os.Exit(1)
+    }
+    fmt.Println(text)
 }
 
 func readFile(name string) (string, error) {
@@ -19,4 +22,3 @@ func readFile(name string) (string, error) {
     }
     return string(data), nil
 }
-
