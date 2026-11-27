@@ -1,3 +1,0 @@
-pacakage func ()  {
-	
-}
