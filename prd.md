@@ -159,5 +159,8 @@ Each milestone adds one piece to the pipeline. A milestone is done when its test
 
 ### Open Questions
 * What should happen when a command has fewer words before it than it needs (none for `(up)` at the start of the text, or `(up, 5)` with only 2 words)? Return an error, or change only the words that exist?
+### Open Questions
+* An apostrophe inside a word (e.g. `don't`) is not a quote. How should the quotes stage tell the difference?
+* A word in parentheses that is not a command (e.g. `(hello)`) must stay unchanged. What about almost-commands like `(up, abc)`?
 
 
