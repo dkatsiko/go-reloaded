@@ -8,7 +8,7 @@ import (
 
 func main() {
     inputName := os.Args[1]
-    outputName :+ os.Args[2]
+    outputName := os.Args[2]
     text, err := readFile(inputName)
     if err != nil {
         fmt.Println("Error: input file", inputName, "does not exist")
