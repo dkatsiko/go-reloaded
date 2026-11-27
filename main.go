@@ -13,7 +13,7 @@ func main() {
         fmt.Println("Error: input file", inputName, "does not exist")
         os.Exit(1)
     }
-    fmt.Println(text)
+    fmt.Println(internal.ProcessTags(text))
 }
 
 func readFile(name string) (string, error) {
@@ -23,3 +23,4 @@ func readFile(name string) (string, error) {
     }
     return string(data), nil
 }
+
