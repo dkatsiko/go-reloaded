@@ -17,7 +17,8 @@ func ProcessTags(text string) string {
         }
     }
 
-    return strings.Join(result, " ")
+   processedText := strings.Join(result, " ")
+	return FixPunctuation(processedText)
 }
 
 // ApplyTag αλλάζει μία λέξη ανάλογα με το tag.
