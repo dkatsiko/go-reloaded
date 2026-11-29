@@ -12,18 +12,26 @@ func ProcessTags(text string) string {
 	for i := 0; i < len(words); i++ {
 		w := words[i]
 
+		// tag με αριθμό, π.χ. (up, 2): το Fields το έσπασε σε "(up," και "2)"
 		isNTag := strings.HasPrefix(w, "(up,") || strings.HasPrefix(w, "(low,") || strings.HasPrefix(w, "(cap,")
 		if isNTag && i+1 < len(words) {
 			numText := strings.TrimSuffix(words[i+1], ")")
 			n, err := strconv.Atoi(numText)
 			if err == nil {
 				tag := strings.TrimSuffix(w, ",") + ")"
-				for j := 0; j < n && j < len(result); j++ { //// Επαναλαμβάνω όσες φορές ζητάει το tag (j < n),αλλά ποτέ περισσότερες από τις λέξεις που έχω (j < len(result))
-					index := len(result) - 1 - j
-					result[index] = ApplyTag(result[index], tag)
+
+				// από ποιο κουτάκι ξεκινάω να αλλάζω
+				start := len(result) - n
+				if start < 0 {
+					start = 0
+				}
+
+				// πάω προς τα δεξιά μέχρι το τέλος και αλλάζω κάθε λέξη
+				for k := start; k < len(result); k++ {
+					result[k] = ApplyTag(result[k], tag)
 				}
 			}
-			i++
+			i++ // προσπερνάω τη λέξη με τον αριθμό (το "2)")
 			continue
 		}
 
@@ -40,15 +48,12 @@ func ProcessTags(text string) string {
 	return FixPunctuation(processedText)
 }
 
-
-
 func ProcessLines(text string) string {
 	lines := strings.Split(text, "\n")
 	for i, line := range lines {
 		lines[i] = ProcessTags(line)
 	}
 	return strings.Join(lines, "\n")
-
 }
 
 func ApplyTag(word string, tag string) string {
