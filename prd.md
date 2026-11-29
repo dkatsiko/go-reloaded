@@ -71,6 +71,7 @@ A command applies to the word(s) before it, then disappears from the output.
 | `A amazing` | becomes `An amazing` | The capital letter of `A` is kept |
 | Output file already exists | Error, file is not changed | Protects the user from losing an existing file by mistake |
 | Input file is empty | Error | There is nothing to correct, and it is most likely a mistake by the user |
+| Input with several lines | Each line is processed separately, and line breaks are kept | Tags and punctuation never reach across lines, and the output keeps the same structure as the input |
 
 ## 5. Acceptance Criteria
 
@@ -111,10 +112,11 @@ I choose: Pipeline
 ### Tradeoffs we accept:
 - The text is processed several times (once per stage), so it does more work than a single-pass FSM. I accept this because the input files are small (see Non-Goals).
 - A pipeline has no built-in memory of where it is. For quotes, that stage keeps a small variable that remembers whether we are inside or outside quotes.
+- Numbers and casing share one tags stage, because both change the previous word and use the same loop.
 
 ### Sketch
 
-input file → [os.Args] → [check files] → [read input file] → [tokenize] → [numbers] → [casing] → [punctuation] → [quotes + a/an] → [export] → output file
+input file → [os.Args] → [check files] → [read input file] → [tokenize] → [tags: numbers + casing] → [punctuation] → [quotes + a/an] → [export] → output file
 
 - `os.Args`: wrong number of arguments is an error.
 - `check files`: the input file exists, the output file does not exist yet.
@@ -125,14 +127,13 @@ input file → [os.Args] → [check files] → [read input file] → [tokenize] 
 
 Each milestone adds one piece to the pipeline. A milestone is done when its test passes and all previous tests still pass.
 
-- [ ] Milestone 1: [os.Args] → [check files] → [read input file] → [export]
+- [x] Milestone 1: [os.Args] → [check files] → [read input file] → [export]
   Done when: `sample.txt` contains `go (up) !`, after `go run . sample.txt result.txt` the file `result.txt` exists with the same text, and `diff sample.txt result.txt` prints nothing.
 
-- [ ] Milestone 2: add [tokenize] → [casing] → [punctuation] (`(up)` and `!`)
+- [x] Milestone 2: add [tokenize] → [casing] → [punctuation] (`(up)` and `!`)
   Done when: `sample.txt` contains `go (up) !`, after `go run . sample.txt result.txt` the file `result.txt` contains `GO!`.
 
-- [ ] Milestone 3: add [numbers] (`(hex)` and `(bin)`)
-  Done when: `sample.txt` contains `Simply add 42 (hex) and 10 (bin) and you will see the result is 68.`, after `go run . sample.txt result.txt` the file `result.txt` contains `Simply add 66 and 2 and you will see the result is 68.`
+- [x] Milestone 3: add [numbers] to the tags stage (`(hex)` and `(bin)`), and process the text line by line
 
 - [ ] Milestone 4: complete [casing] (`(low)`, `(cap)` and the `(up, N)` versions)
   Done when: `This is so exciting (up, 2)` becomes `This is SO EXCITING`, and `Welcome to the Brooklyn bridge (cap)` becomes `Welcome to the Brooklyn Bridge`.

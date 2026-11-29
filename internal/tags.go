@@ -1,36 +1,58 @@
 package internal
 
-import "strings"
+import (
+	"strconv"
+	"strings"
+)
 
-// ProcessTags διαβάζει το κείμενο λέξη-λέξη. Όταν βρει tag,
-// αλλάζει την προηγούμενη λέξη και το tag δεν μπαίνει στο αποτέλεσμα.
 func ProcessTags(text string) string {
-    words := strings.Fields(text)
-    result := []string{}
+	words := strings.Fields(text)
+	result := []string{}
 
-    for _, w := range words {
-        if w == "(up)" || w == "(low)" || w == "(cap)" {
-            last := len(result) - 1
-            result[last] = ApplyTag(result[last], w)
-        } else {
-            result = append(result, w)
-        }
-    }
+	for _, w := range words {
+		if w == "(up)" || w == "(low)" || w == "(cap)" || w == "(hex)" || w == "(bin)" {
+			last := len(result) - 1
+			result[last] = ApplyTag(result[last], w)
+		} else {
+			result = append(result, w)
+		}
+	}
 
-   processedText := strings.Join(result, " ")
+	processedText := strings.Join(result, " ")
 	return FixPunctuation(processedText)
 }
 
-// ApplyTag αλλάζει μία λέξη ανάλογα με το tag.
+func ProcessLines(text string) string {
+	lines := strings.Split(text, "\n")
+	for i, line := range lines {
+		lines[i] = ProcessTags(line)
+	}
+	return strings.Join(lines, "\n")
+}
+
 func ApplyTag(word string, tag string) string {
-    if tag == "(up)" {
-        return strings.ToUpper(word)
-    }
-    if tag == "(low)" {
-        return strings.ToLower(word)
-    }
-    if tag == "(cap)" {
-        return strings.ToUpper(word[:1]) + strings.ToLower(word[1:])
-    }
-    return word
+	if tag == "(up)" {
+		return strings.ToUpper(word)
+	}
+	if tag == "(low)" {
+		return strings.ToLower(word)
+	}
+	if tag == "(cap)" {
+		return strings.ToUpper(word[:1]) + strings.ToLower(word[1:])
+	}
+	if tag == "(hex)" {
+		n, err := strconv.ParseInt(word, 16, 64)
+		if err != nil {
+			return word
+		}
+		return strconv.FormatInt(n, 10)
+	}
+	if tag == "(bin)" {
+		n, err := strconv.ParseInt(word, 2, 64)
+		if err != nil {
+			return word
+		}
+		return strconv.FormatInt(n, 10)
+	}
+	return word
 }

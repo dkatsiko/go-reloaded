@@ -1,6 +1,3 @@
-go (up) !	
-SHOUTING (low) 
-welcome to the Brooklyn bridge (cap)
-bRoOkLyN (cap)
-Hello , how are you ? I was thinking ... this is amazing !! Really !? Wait : what happened ; today ?
-i don't want to go to work
+1E (hex) files were added
+It has been 10 (bin) years
+Simply add 42 (hex) and 10 (bin) and you will see the result is 68.

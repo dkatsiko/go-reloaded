@@ -37,4 +37,3 @@ func FixPunctuation(text string) string {
 func isPunctuation(r rune) bool {
 	return strings.ContainsRune(".,!?:;", r)
 }
-
