@@ -19,6 +19,7 @@ func ProcessTags(text string) string {
 	}
 
 	processedText := strings.Join(result, " ")
+	processedText = FixArticles(processedText)
 	return FixPunctuation(processedText)
 }
 
@@ -28,6 +29,7 @@ func ProcessLines(text string) string {
 		lines[i] = ProcessTags(line)
 	}
 	return strings.Join(lines, "\n")
+
 }
 
 func ApplyTag(word string, tag string) string {
