@@ -46,6 +46,7 @@ func ProcessTags(text string) string {
 	processedText := strings.Join(result, " ")
 	processedText = FixArticles(processedText)
 	return FixPunctuation(processedText)
+	return FixQuotes(FixPunctuation(processedText))
 }
 
 func ProcessLines(text string) string {

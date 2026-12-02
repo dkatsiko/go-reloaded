@@ -14,7 +14,7 @@ func FixPunctuation(text string) string {
 
 		if isPunctuation(r) {
 			for len(result) > 0 && unicode.IsSpace(result[len(result)-1]) {
-				result = result[:len(result)-1]
+				result = result[:len(result)-1] //δημιουργεί ένα νέο slice χωρίς τον τελευταίο χαρακτήρα.
 			}
 
 			result = append(result, r)
