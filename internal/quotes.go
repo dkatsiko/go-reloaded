@@ -13,7 +13,7 @@ func FixQuotes(text string) string {
 
 		if r == '\'' {
 			// Απόστροφος (π.χ. don't): γράμμα πριν ΚΑΙ γράμμα μετά.
-			// Δεν είναι εισαγωγικό, οπότε το αντιγράφω και δεν αλλάζω την πόρτα.
+			// Δεν είναι εισαγωγικό, οπότε το αντιγράφω και δεν αλλάζω την πόρτα.**
 			if i+1 < len(runes) && i > 0 && unicode.IsLetter(runes[i-1]) && unicode.IsLetter(runes[i+1]) {
 				result = append(result, r)
 				continue
