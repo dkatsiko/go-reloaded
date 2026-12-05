@@ -36,6 +36,9 @@ func ProcessTags(text string) string {
 		}
 
 		if w == "(up)" || w == "(low)" || w == "(cap)" || w == "(hex)" || w == "(bin)" {
+			if len(result) == 0 { //εάν ειναι άδειο , προσπέρασέ το
+				continue
+			}
 			last := len(result) - 1
 			result[last] = ApplyTag(result[last], w)
 		} else {
