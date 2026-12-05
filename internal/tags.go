@@ -14,7 +14,7 @@ func ProcessTags(text string) string {
 
 		// tag με αριθμό, π.χ. (up, 2): το Fields το έσπασε σε "(up," και "2)"
 		isNTag := strings.HasPrefix(w, "(up,") || strings.HasPrefix(w, "(low,") || strings.HasPrefix(w, "(cap,")
-		if isNTag && i+1 < len(words) {
+		if isNTag && i+1 < len(words) && strings.HasSuffix(words[i+1], ")") { //αν (up, 2 το διαβάζει σαν κείμενο
 			numText := strings.TrimSuffix(words[i+1], ")")
 			n, err := strconv.Atoi(numText)
 			if err == nil {

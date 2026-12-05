@@ -72,6 +72,8 @@ A command applies to the word(s) before it, then disappears from the output.
 | Output file already exists | Error, file is not changed | Protects the user from losing an existing file by mistake |
 | Input file is empty | Error | There is nothing to correct, and it is most likely a mistake by the user |
 | Input with several lines | Each line is processed separately, and line breaks are kept | Tags and punctuation never reach across lines, and the output keeps the same structure as the input |
+| `(up) hello` (command with no word before it) | The command is ignored and removed: `hello` | There is no word to change. The output must contain no commands |
+| `(up, 5)` with only 2 words before it | Changes the 2 words that exist | Same rule as above: change only the words that exist |
 
 ## 5. Acceptance Criteria
 
