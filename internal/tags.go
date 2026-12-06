@@ -67,8 +67,9 @@ func ApplyTag(word string, tag string) string {
 		return strings.ToLower(word)
 	}
 	if tag == "(cap)" {
-		return strings.ToUpper(word[:1]) + strings.ToLower(word[1:])
+		return capitalize(word)
 	}
+
 	if tag == "(hex)" {
 		n, err := strconv.ParseInt(word, 16, 64)
 		if err != nil {
@@ -84,4 +85,16 @@ func ApplyTag(word string, tag string) string {
 		return strconv.FormatInt(n, 10)
 	}
 	return word
+}
+
+func capitalize(word string) string {
+	r := []rune(word)
+
+	if len(r) == 0 {
+		return "" // τι επιστρέφεις για κενή λέξη;
+	}
+
+	first := strings.ToUpper(string(r[:1]))
+	rest := strings.ToLower(string(r[1:]))
+	return first + rest
 }

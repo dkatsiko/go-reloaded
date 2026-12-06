@@ -57,11 +57,13 @@ A command applies to the word(s) before it, then disappears from the output.
 * Apply all commands and formatting rules from Core Features as the subject defines them.
 * Produce an output file that contains no commands.
 * Handle wrong usage and file problems with clear error messages (see CLI Contract).
+* Handle `a`/`an` for words starting with `u` and `h` using a small dictionary of exceptions (e.g. `a user`, `an hour`).
 
 ### Non-Goals
-* Sound-based `a`/`an` (e.g. `a user`): it would require a mini dictionary of exceptions, which adds complexity for little benefit. The subject defines a letter-based rule, and we follow it.
 * Validating the number before `(hex)` / `(bin)`: the subject guarantees the word is always a valid number.
 * Very large files (e.g. multiple gigabytes): the whole file is read into memory, so the tool assumes small text files (under about 10 MB).
+* Words that are not in the small dictionary follow the letter rule, so some of them
+  will be wrong (for example `a unicorn` becomes `an unicorn`). We accept this because ...
 
 ### Decisions
 
@@ -74,6 +76,7 @@ A command applies to the word(s) before it, then disappears from the output.
 | Input with several lines | Each line is processed separately, and line breaks are kept | Tags and punctuation never reach across lines, and the output keeps the same structure as the input |
 | `(up) hello` (command with no word before it) | The command is ignored and removed: `hello` | There is no word to change. The output must contain no commands |
 | `(up, 5)` with only 2 words before it | Changes the 2 words that exist | Same rule as above: change only the words that exist |
+| `(up, 2 weather` (no closing parenthesis) | The command is ignored and the text stays as it is | Without `)` it is not a command, so it is treated as normal text |
 
 ## 5. Acceptance Criteria
 
@@ -161,7 +164,8 @@ Each milestone adds one piece to the pipeline. A milestone is done when its test
 * Quotes may go wrong because the quotes stage needs a variable to remember whether we are inside or outside quotes. If this variable is not updated correctly, the quotes are attached to the wrong words.
 
 ### Open Questions
-* What should happen when a command has fewer words before it than it needs (none for `(up)` at the start of the text, or `(up, 5)` with only 2 words)? Return an error, or change only the words that exist?
+* None at the moment
+
 ### Open Questions
 * An apostrophe inside a word (e.g. `don't`) is not a quote. How should the quotes stage tell the difference?
 * A word in parentheses that is not a command (e.g. `(hello)`) must stay unchanged. What about almost-commands like `(up, abc)`?

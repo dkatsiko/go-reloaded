@@ -157,6 +157,8 @@ func TestProcessLines(t *testing.T) {
 		{name: "tags per line", input: "hello (up)\nworld (cap)", expected: "HELLO\nWorld"},
 		{name: "tag at start", input: "(up) hello", expected: "hello"},
 		{name: "unclosed tag", input: "hello world (up, 2 weather (up,1)", expected: "hello world (up, 2 weather (up, 1)"},
+		{name: "greek up", input: "καλημέρα (up)", expected: "ΚΑΛΗΜΈΡΑ"},
+		{name: "greek cap", input: "άλφα (cap)", expected: "Άλφα"},
 
 		// tags
 		{name: "hex lowercase", input: "ff (hex)", expected: "255"},
