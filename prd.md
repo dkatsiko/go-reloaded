@@ -78,6 +78,7 @@ A command applies to the word(s) before it, then disappears from the output.
 | `(up, 5)` with only 2 words before it | Changes the 2 words that exist | Same rule as above: change only the words that exist |
 | `(up, 2 weather` (no closing parenthesis) | The command is ignored and the text stays as it is | Without `)` it is not a command, so it is treated as normal text |
 | `άλφα (cap)` (a letter outside the English alphabet) | The first letter becomes uppercase and the rest lowercase, for any alphabet | A letter can have more than 1 byte (e.g. `ά` = 2 bytes), so the word is converted to runes first and then back to a string |
+| `(up, abc)` (the value is not a number) | The command is ignored and the text stays as it is | A command with a value that is not a number is not valid, so it is treated as normal text |
 
 ## 5. Acceptance Criteria
 
@@ -173,7 +174,7 @@ Each milestone adds one piece to the pipeline. A milestone is done when its test
 
 ### Open Questions
 
-* A word in parentheses that is not a command (e.g. `(hello)`) must stay unchanged. What about almost-commands like `(up, abc)`?
+None at the moment
 
 ## 9. Testing
 
