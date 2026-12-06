@@ -60,7 +60,7 @@ A command applies to the word(s) before it, then disappears from the output.
 * Handle `a`/`an` for words starting with `u` and `h` using a small dictionary of exceptions (e.g. `a user`, `an hour`).
 
 ### Non-Goals
-* Validating the number before `(hex)` / `(bin)`: the subject guarantees the word is always a valid number.
+* Validating the number before `(hex)` / `(bin)`: the subject guarantees the word is always a valid number. If it is not, the word stays unchanged (see Decisions).
 * Very large files (e.g. multiple gigabytes): the whole file is read into memory, so the tool assumes small text files (under about 10 MB).
 * Words that are not in the small dictionary follow the letter rule, so some of them
   will be wrong (for example `a unicorn` becomes `an unicorn`). We accept this because the subject defines a simple letter rule, and a complete dictionary of English word sounds would add a lot of complexity for little benefit.
@@ -79,6 +79,8 @@ A command applies to the word(s) before it, then disappears from the output.
 | `(up, 2 weather` (no closing parenthesis) | The command is ignored and the text stays as it is | Without `)` it is not a command, so it is treated as normal text |
 | `άλφα (cap)` (a letter outside the English alphabet) | The first letter becomes uppercase and the rest lowercase, for any alphabet | A letter can have more than 1 byte (e.g. `ά` = 2 bytes), so the word is converted to runes first and then back to a string |
 | `(up, abc)` (the value is not a number) | The command is ignored and the text stays as it is | A command with a value that is not a number is not valid, so it is treated as normal text |
+| `ZZ (hex)` or `102 (bin)` (the word is not a valid number) | The word stays unchanged and the command is removed | The command itself is valid, so it is executed and removed; the word cannot be converted, so it is left as it is |
+| `don't` (apostrophe inside a word) | It is not treated as a quote and stays unchanged | An apostrophe has a letter on both sides, while a quote does not |
 
 ## 5. Acceptance Criteria
 
@@ -143,13 +145,13 @@ Each milestone adds one piece to the pipeline. A milestone is done when its test
 - [x] Milestone 1: [os.Args] → [check files] → [read input file] → [export]
   Done when: `sample.txt` contains `go (up) !`, after `go run . sample.txt result.txt` the file `result.txt` exists with the same text, and `diff sample.txt result.txt` prints nothing.
 
-- [x] Milestone 2: add [tokenize] → [casing] → [punctuation] (`(up)` and `!`)
+- [x] Milestone 2: add [tokenize] → [tags] → [punctuation] (`(up)` and `!`)
   Done when: `sample.txt` contains `go (up) !`, after `go run . sample.txt result.txt` the file `result.txt` contains `GO!`.
 
-- - [x] Milestone 3: add [numbers] to the tags stage (`(hex)` and `(bin)`)
+- [x] Milestone 3: add [numbers] to the tags stage (`(hex)` and `(bin)`)
   Done when: `sample.txt` contains `Simply add 42 (hex) and 10 (bin) and you will see the result is 68.`, after `go run . sample.txt result.txt` the file `result.txt` contains `Simply add 66 and 2 and you will see the result is 68.`
 
-- [x] Milestone 4: complete [casing] (`(low)`, `(cap)` and the `(up, N)` versions)
+- [x] Milestone 4: complete the casing commands in [tags] (`(low)`, `(cap)` and the `(up, N)` versions)
   Done when: `This is so exciting (up, 2)` becomes `This is SO EXCITING`, and `Welcome to the Brooklyn bridge (cap)` becomes `Welcome to the Brooklyn Bridge`.
 
 - [x] Milestone 5: complete [punctuation] (all marks and the groups `...` and `!?`)
@@ -174,7 +176,7 @@ Each milestone adds one piece to the pipeline. A milestone is done when its test
 
 ### Open Questions
 
-None at the moment
+None at the moment.
 
 ## 9. Testing
 
@@ -184,6 +186,7 @@ None at the moment
   - a command with no word before it: `(up) hello`
   - a command without a closing parenthesis: `(up, 2 weather`
   - a command with more words requested than exist: `(up, 5)` after 2 words
+  - a command with a value that is not a number: `(up, abc)`
   - letters outside the English alphabet: `άλφα (cap)`
   - empty text and text with only spaces
   - blank lines and a command at the start of a line
