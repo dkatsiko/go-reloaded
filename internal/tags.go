@@ -14,7 +14,7 @@ func ProcessTags(text string) string {
 
 		// tag με αριθμό, π.χ. (up, 2): το Fields το έσπασε σε "(up," και "2)"
 		isNTag := strings.HasPrefix(w, "(up,") || strings.HasPrefix(w, "(low,") || strings.HasPrefix(w, "(cap,")
-		if isNTag && i+1 < len(words) && strings.HasSuffix(words[i+1], ")") { //αν (up, 2 το διαβάζει σαν κείμενο
+		if isNTag && i+1 < len(words) && strings.HasSuffix(words[i+1], ")") {
 			numText := strings.TrimSuffix(words[i+1], ")")
 			n, err := strconv.Atoi(numText)
 			if err == nil {
@@ -30,13 +30,14 @@ func ProcessTags(text string) string {
 				for k := start; k < len(result); k++ {
 					result[k] = ApplyTag(result[k], tag)
 				}
+
+				i++ // προσπερνάω τη λέξη με τον αριθμό (το "2)")
+				continue
 			}
-			i++ // προσπερνάω τη λέξη με τον αριθμό (το "2)")
-			continue
 		}
 
 		if w == "(up)" || w == "(low)" || w == "(cap)" || w == "(hex)" || w == "(bin)" {
-			if len(result) == 0 { //εάν ειναι άδειο , προσπέρασέ το
+			if len(result) == 0 { // εάν είναι άδειο, προσπέρασέ το
 				continue
 			}
 			last := len(result) - 1

@@ -22,10 +22,10 @@ Example: `go run . sample.txt result.txt`
 |---|---|
 | All correct | Creates the output file with the corrected text. Prints nothing |
 | Wrong number of arguments | Prints `Error: expected 2 arguments` and the usage line, exits with code 1 |
-| Input file does not exist | Prints `Error: input file "<name>" does not exist`, exits with code 1 |
-| Output file already exists | Prints `Error: output file "<name>" already exists`, exits with code 1, the file is not changed |
-| Output file cannot be created | Prints `Error: cannot create output file "<name>"`, exits with code 1 |
-| Input file is empty | Prints `Error: input file "<name>" is empty`, exits with code 1 |
+| Input file does not exist | Prints `Error: input file <name> does not exist`, exits with code 1 |
+| Output file already exists | Prints `Error: output file <name> already exists`, exits with code 1, the file is not changed |
+| Output file cannot be created | Prints `Error: cannot create output file <name>`, exits with code 1 |
+| Input file is empty | Prints `Error: input file <name> is empty`, exits with code 1 |
 
 ## 3. Core Features
 
@@ -49,7 +49,7 @@ A command applies to the word(s) before it, then disappears from the output.
 | Punctuation `. , ! ? : ;` | Attached to the previous word, followed by one space | `there ,and` → `there, and` |
 | Punctuation groups `...` `!?` | Kept together, attached to the previous word | `thinking ... You` → `thinking... You` |
 | Quotes `'` | Placed right next to the words between them, without spaces | `' awesome '` → `'awesome'` |
-| `a` → `an` | Replaces `a` with `an` if the next word starts with a vowel `(a, e, i, o, u)` or `h` | `A amazing rock` → `An amazing rock` |
+| `a` → `an` | Replaces `a` with `an` if the next word starts with `a`, `e`, `i` or `o`. For words starting with `u` or `h`, a small dictionary of exceptions decides | `A amazing rock` → `An amazing rock` |
 
 ## 4. Goals / Non-Goals
 
@@ -63,7 +63,7 @@ A command applies to the word(s) before it, then disappears from the output.
 * Validating the number before `(hex)` / `(bin)`: the subject guarantees the word is always a valid number.
 * Very large files (e.g. multiple gigabytes): the whole file is read into memory, so the tool assumes small text files (under about 10 MB).
 * Words that are not in the small dictionary follow the letter rule, so some of them
-  will be wrong (for example `a unicorn` becomes `an unicorn`). We accept this because ...
+  will be wrong (for example `a unicorn` becomes `an unicorn`). We accept this because the subject defines a simple letter rule, and a complete dictionary of English word sounds would add a lot of complexity for little benefit.
 
 ### Decisions
 
@@ -77,6 +77,7 @@ A command applies to the word(s) before it, then disappears from the output.
 | `(up) hello` (command with no word before it) | The command is ignored and removed: `hello` | There is no word to change. The output must contain no commands |
 | `(up, 5)` with only 2 words before it | Changes the 2 words that exist | Same rule as above: change only the words that exist |
 | `(up, 2 weather` (no closing parenthesis) | The command is ignored and the text stays as it is | Without `)` it is not a command, so it is treated as normal text |
+| `άλφα (cap)` (a letter outside the English alphabet) | The first letter becomes uppercase and the rest lowercase, for any alphabet | A letter can have more than 1 byte (e.g. `ά` = 2 bytes), so the word is converted to runes first and then back to a string |
 
 ## 5. Acceptance Criteria
 
@@ -121,11 +122,17 @@ I choose: Pipeline
 
 ### Sketch
 
-input file → [os.Args] → [check files] → [read input file] → [tokenize] → [tags: numbers + casing] → [punctuation] → [quotes + a/an] → [export] → output file
-
+```
+input file → [os.Args] → [check files] → [read input file] → [split lines] → [tokenize] → [tags: numbers + casing] → [a/an] → [punctuation] → [quotes] → [connect lines] → [export] → output file
+```
 - `os.Args`: wrong number of arguments is an error.
 - `check files`: the input file exists, the output file does not exist yet.
 - `read input file`: reads the text; an empty file is an error.
+- `split lines`: the text is split into lines and each line is processed separately, so a command only affects words in its own line and the line breaks are kept.
+- `tags`: applies `(hex)`, `(bin)`, `(up)`, `(low)`, `(cap)` and the `(..., N)` versions to the words before them, then removes the commands.
+- `a/an`: replaces `a` with `an` before vowels, using a small dictionary for words starting with `u` or `h`.
+- `quotes`: remembers if we are inside quotes (`inQuote` is true) or outside (false), so it can attach each quote to the words next to it.
+- `connect lines`: joins the lines back together with `strings.Join` and `"\n"`.
 - `export`: writes the output file; if it cannot be created, it is an error.
 
 ## 7. Milestones (Definition of Done)
@@ -138,24 +145,25 @@ Each milestone adds one piece to the pipeline. A milestone is done when its test
 - [x] Milestone 2: add [tokenize] → [casing] → [punctuation] (`(up)` and `!`)
   Done when: `sample.txt` contains `go (up) !`, after `go run . sample.txt result.txt` the file `result.txt` contains `GO!`.
 
-- [x] Milestone 3: add [numbers] to the tags stage (`(hex)` and `(bin)`), and process the text line by line
+- - [x] Milestone 3: add [numbers] to the tags stage (`(hex)` and `(bin)`)
+  Done when: `sample.txt` contains `Simply add 42 (hex) and 10 (bin) and you will see the result is 68.`, after `go run . sample.txt result.txt` the file `result.txt` contains `Simply add 66 and 2 and you will see the result is 68.`
 
-- [ ] Milestone 4: complete [casing] (`(low)`, `(cap)` and the `(up, N)` versions)
+- [x] Milestone 4: complete [casing] (`(low)`, `(cap)` and the `(up, N)` versions)
   Done when: `This is so exciting (up, 2)` becomes `This is SO EXCITING`, and `Welcome to the Brooklyn bridge (cap)` becomes `Welcome to the Brooklyn Bridge`.
 
-- [ ] Milestone 5: complete [punctuation] (all marks and the groups `...` and `!?`)
+- [x] Milestone 5: complete [punctuation] (all marks and the groups `...` and `!?`)
   Done when: `I was thinking ... You were right` becomes `I was thinking... You were right`, and `I was sitting over there ,and then BAMM !!` becomes `I was sitting over there, and then BAMM!!`.
 
-- [ ] Milestone 6: add [a/an]
+- [x] Milestone 6: add [a/an]
   Done when: `There it was. A amazing rock!` becomes `There it was. An amazing rock!`
 
-- [ ] Milestone 7: add [quotes]
+- [x] Milestone 7: add [quotes]
   Done when: `I am exactly how they describe me: ' awesome '` becomes `I am exactly how they describe me: 'awesome'`.
 
-- [ ] Milestone 8: error handling
+- [x] Milestone 8: error handling
   Done when: every case in the CLI Contract table prints its message and exits with code 1 (checked with `echo $?`).
 
-- [ ] Milestone 9: acceptance
+- [x] Milestone 9: acceptance
   Done when: all examples from Acceptance Criteria pass, including the four end-to-end examples, and a table-driven `go test` contains every row.
 
 ## 8. Risks / Open Questions
@@ -164,10 +172,19 @@ Each milestone adds one piece to the pipeline. A milestone is done when its test
 * Quotes may go wrong because the quotes stage needs a variable to remember whether we are inside or outside quotes. If this variable is not updated correctly, the quotes are attached to the wrong words.
 
 ### Open Questions
-* None at the moment
 
-### Open Questions
-* An apostrophe inside a word (e.g. `don't`) is not a quote. How should the quotes stage tell the difference?
 * A word in parentheses that is not a command (e.g. `(hello)`) must stay unchanged. What about almost-commands like `(up, abc)`?
 
+## 9. Testing
 
+- There is one table-driven test for each stage (`ApplyTag`, `FixPunctuation`, `FixArticles`, `FixQuotes`) and one for the whole program (`ProcessLines`).
+- The `ProcessLines` test contains every example from section 5, including the four end-to-end examples from the subject.
+- Edge cases covered:
+  - a command with no word before it: `(up) hello`
+  - a command without a closing parenthesis: `(up, 2 weather`
+  - a command with more words requested than exist: `(up, 5)` after 2 words
+  - letters outside the English alphabet: `άλφα (cap)`
+  - empty text and text with only spaces
+  - blank lines and a command at the start of a line
+  - See section 4 (Decisions) for the reason behind each of these.
+- Not covered by `go test`: the CLI errors in section 2 (e.g. empty input file). They are checked by hand with `echo $?`, because they live in `main.go` and depend on real files.
