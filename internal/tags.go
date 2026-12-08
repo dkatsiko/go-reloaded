@@ -5,6 +5,7 @@ import (
 	"strings"
 )
 
+// αν θέλω αλλαγές μονο η ApplyTag θα αλλάξει πχ hello (rev)
 func ProcessTags(text string) string { //η ApplyTag δεν ξέρει ποια λέξη θα αλλάξει ούτε πόσες, γι' αυτό τη χρησιμοποιεί η ProcessTags.
 	words := strings.Fields(text)
 	result := []string{}
