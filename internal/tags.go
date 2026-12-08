@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-func ProcessTags(text string) string {
+func ProcessTags(text string) string { //η ApplyTag δεν ξέρει ποια λέξη θα αλλάξει ούτε πόσες, γι' αυτό τη χρησιμοποιεί η ProcessTags.
 	words := strings.Fields(text)
 	result := []string{}
 
@@ -72,11 +72,11 @@ func ApplyTag(word string, tag string) string {
 	}
 
 	if tag == "(hex)" {
-		n, err := strconv.ParseInt(word, 16, 64)
+		n, err := strconv.ParseInt(word, 16, 64) //hex (16ψήφιος) int64 Παίρνει ένα κείμενο ("1E") και το κάνει αριθμό, διαβάζοντάς το σε μια συγκεκριμένη βάση.
 		if err != nil {
 			return word
 		}
-		return strconv.FormatInt(n, 10)
+		return strconv.FormatInt(n, 10) //παίρνει τον αριθμό n και τον γράφει ως κείμενο, στη βάση 10 (το κανονικό δεκαδικό που ξέρουμε). Χρειάζεται γιατί η ApplyTag πρέπει να επιστρέψει string, όχι αριθμό
 	}
 	if tag == "(bin)" {
 		n, err := strconv.ParseInt(word, 2, 64)
