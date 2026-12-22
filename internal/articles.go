@@ -40,7 +40,7 @@ func FixArticles(text string) string {
 				useAn = hWords[clean] //αν η λέξη είναι στο λεξικό, βγαίνει true και βάζεις an.
 			}
 
-			if useAn {
+			if useAn { // αν ειναι false δεν γινεται κατι απο τα παρακάτω
 				if words[i] == "a" {
 					words[i] = "an"
 				} else {

@@ -16,7 +16,7 @@ func main() {
 
 	inputName := os.Args[1]
 	outputName := os.Args[2]
-
+	
 	// 2. Το αρχείο εξόδου δεν πρέπει να υπάρχει ήδη
 	if _, err := os.Stat(outputName); err == nil {
 		fmt.Println("Error: output file", outputName, "already exists")

@@ -96,7 +96,7 @@ func capitalize(word string) string {
 		return "" // τι επιστρέφεις για κενή λέξη;
 	}
 
-	first := strings.ToUpper(string(r[:1]))
+	first := strings.ToUpper(string(r[:1])) // [0]
 	rest := strings.ToLower(string(r[1:]))
 	return first + rest
 }
